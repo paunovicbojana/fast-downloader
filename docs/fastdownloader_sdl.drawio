@@ -565,7 +565,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="manager" name="Client (DownloadManager)">
-    <mxGraphModel dx="1969" dy="1133" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="1213" dy="698" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -698,55 +698,63 @@
           <mxGeometry height="60" width="170" x="40" y="1670" as="geometry" />
         </mxCell>
         <mxCell id="n326" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" value="STORE_SEGMENT" vertex="1">
-          <mxGeometry height="60" width="170" x="40" y="1780" as="geometry" />
+          <mxGeometry height="60" width="170" x="40" y="1760" as="geometry" />
         </mxCell>
         <mxCell id="n327" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;" value="ALL_DONE" vertex="1">
-          <mxGeometry height="90" width="190" x="30" y="1875" as="geometry" />
+          <mxGeometry height="90" width="190" x="30" y="1840" as="geometry" />
         </mxCell>
         <mxCell id="n328" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" value="ASSEMBLE_FILE" vertex="1">
-          <mxGeometry height="60" width="170" x="40" y="2010" as="geometry" />
+          <mxGeometry height="60" width="170" x="40" y="2060" as="geometry" />
         </mxCell>
         <mxCell id="n329" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;" value="FILE_OK" vertex="1">
-          <mxGeometry height="90" width="190" x="30" y="2095" as="geometry" />
+          <mxGeometry height="90" width="190" x="30" y="2155" as="geometry" />
+        </mxCell>
+        <mxCell id="49tnPQy5uglBiasFjJ1C-1" edge="1" parent="1" source="n330" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="n328">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="n330" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" value="STOP_MEASURE" vertex="1">
-          <mxGeometry height="60" width="170" x="40" y="2228" as="geometry" />
+          <mxGeometry height="60" width="170" x="40" y="1965" as="geometry" />
         </mxCell>
         <mxCell id="n331" parent="1" style="shape=stencil(jZHREoIgEEW/hneCaaZ3s/9A3JIRWQdQ6+/DlsycpvGF2XO5e2GBySI0qgcmuFMdMHlmQuAQ05qkhvjAOfG0YRV60JHEUXmjKgu0E6LHFiZTx5xhXAPevHJlyWSh0bnUa9AFJi6kVUq3N4+Dq4l7NXfPVYfjfMU7ZeXTH2vKEda4lfF02utcRsrW4/7Ud+tPL/9n1RYDLJSKz8AJtq9xRQ9fbKylZ15HbF1Jog+W5RM=);whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" value="DOWNLOAD_OK" vertex="1">
-          <mxGeometry height="60" width="170" x="40" y="2330" as="geometry" />
+          <mxGeometry height="60" width="170" x="40" y="2290" as="geometry" />
         </mxCell>
         <mxCell id="n332" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#000000;" value="IDLE" vertex="1">
-          <mxGeometry height="60" width="150" x="50" y="2440" as="geometry" />
+          <mxGeometry height="60" width="150" x="50" y="2400" as="geometry" />
         </mxCell>
         <mxCell id="e333" edge="1" parent="1" source="n331" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="n332" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e334" edge="1" parent="1" source="n330" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="n331" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e335" edge="1" parent="1" source="n329" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="n330" value="YES">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="e335" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.496;entryY=0.042;entryDx=0;entryDy=0;entryPerimeter=0;" target="n331" value="YES">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="125" y="2245" as="sourcePoint" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="n336" parent="1" style="shape=stencil(jZHREoIgEEW/hneCaaZ3s/9A3JIRWQdQ6+/DlsycpvGF2XO5e2GBySI0qgcmuFMdMHlmQuAQ05qkhvjAOfG0YRV60JHEUXmjKgu0E6LHFiZTx5xhXAPevHJlyWSh0bnUa9AFJi6kVUq3N4+Dq4l7NXfPVYfjfMU7ZeXTH2vKEda4lfF02utcRsrW4/7Ud+tPL/9n1RYDLJSKz8AJtq9xRQ9fbKylZ15HbF1Jog+W5RM=);whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" value="DOWNLOAD_ERR" vertex="1">
-          <mxGeometry height="60" width="170" x="290" y="2110" as="geometry" />
+          <mxGeometry height="60" width="170" x="290" y="2170" as="geometry" />
         </mxCell>
         <mxCell id="n337" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#000000;" value="IDLE" vertex="1">
-          <mxGeometry height="60" width="150" x="300" y="2220" as="geometry" />
+          <mxGeometry height="60" width="150" x="300" y="2280" as="geometry" />
         </mxCell>
         <mxCell id="e338" edge="1" parent="1" source="n336" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="n337" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e339" edge="1" parent="1" source="n329" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="n336" value="NO">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="e339" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="n336" value="NO">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="219.99999999999977" y="2200.0000000000005" as="sourcePoint" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="e340" edge="1" parent="1" source="n328" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="n329" value="">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="e340" edge="1" parent="1" source="n328" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="125" y="2155" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="e341" edge="1" parent="1" source="n327" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="n328" value="YES">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="e341" edge="1" parent="1" source="n327" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="n330" value="YES">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="125" y="2000" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="n342" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#000000;" value="DOWNLOADING" vertex="1">
-          <mxGeometry height="60" width="150" x="280" y="1890" as="geometry" />
+          <mxGeometry height="60" width="150" x="280" y="1855" as="geometry" />
         </mxCell>
         <mxCell id="e343" edge="1" parent="1" source="n327" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="n342" value="NO">
           <mxGeometry relative="1" as="geometry" />

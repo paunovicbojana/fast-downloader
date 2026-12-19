@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net" pages="5">
   <diagram id="msc0" name="1 Uspesno preuzimanje">
-    <mxGraphModel dx="953" dy="548" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1100" pageHeight="1600" math="0" shadow="0">
+    <mxGraphModel dx="741" dy="427" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1100" pageHeight="1600" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -215,10 +215,10 @@
           <mxGeometry height="20" width="250" x="408" y="1721" as="geometry" />
         </mxCell>
         <mxCell id="n417" parent="1" style="text;html=1;align=left;fontSize=10;fontStyle=2;fontColor=#333333;" value="ASSEMBLE_FILE [FILE_OK = YES]" vertex="1">
-          <mxGeometry height="20" width="250" x="408" y="1759" as="geometry" />
+          <mxGeometry height="20" width="250" x="408" y="1761" as="geometry" />
         </mxCell>
         <mxCell id="n418" parent="1" style="text;html=1;align=left;fontSize=10;fontStyle=2;fontColor=#333333;" value="STOP_MEASURE" vertex="1">
-          <mxGeometry height="20" width="250" x="408" y="1797" as="geometry" />
+          <mxGeometry height="20" width="250" x="408" y="1741" as="geometry" />
         </mxCell>
         <mxCell id="c419" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;rounded=0;strokeColor=#000000;" value="">
           <mxGeometry relative="1" as="geometry">
@@ -683,7 +683,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="msc3" name="4 Istek tajmera t_data (ponovni pokusaj)">
-    <mxGraphModel dx="1320" dy="759" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1100" pageHeight="1600" math="0" shadow="0">
+    <mxGraphModel dx="649" dy="374" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1100" pageHeight="1600" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -991,7 +991,7 @@
           <mxGeometry height="20" width="250" x="408" y="2387" as="geometry" />
         </mxCell>
         <mxCell id="n595" parent="1" style="text;html=1;align=left;fontSize=10;fontStyle=2;fontColor=#333333;" value="ASSEMBLE_FILE [FILE_OK = YES]" vertex="1">
-          <mxGeometry height="20" width="250" x="408" y="2420" as="geometry" />
+          <mxGeometry height="20" width="250" x="408" y="2427" as="geometry" />
         </mxCell>
         <mxCell id="c596" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;rounded=0;strokeColor=#000000;" value="">
           <mxGeometry relative="1" as="geometry">
@@ -1084,7 +1084,7 @@
           <mxGeometry height="20" width="250" x="415" y="660" as="geometry" />
         </mxCell>
         <mxCell id="F2ltktpC7xUhqLpcEuXB-1" parent="1" style="text;html=1;align=left;fontSize=10;fontStyle=2;fontColor=#333333;" value="STOP_MEASURE" vertex="1">
-          <mxGeometry height="20" width="250" x="408" y="2450" as="geometry" />
+          <mxGeometry height="20" width="250" x="408" y="2407" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
