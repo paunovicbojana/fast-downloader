@@ -1,20 +1,77 @@
-﻿// Client.cpp : This file contains the 'main' function. Program execution begins and ends there.
-//
+﻿#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
-#include <iostream>
+#include "fsmsystem.h"
+#include "logfile.h"
+#include "DownloadManager.h"
+#include "SegmentWorker.h"
 
-int main()
-{
-    std::cout << "Hello World!\n";
+FSMSystemWithTCP sys(2, 1);
+
+static char   g_ip[16] = "127.0.0.1";
+static uint16 g_port = SERVER_PORT;
+static char   g_file[128] = "";
+static char   g_out[260] = "";
+static uint32 g_conn = 1;
+static HANDLE g_done = NULL;
+static DownloadManager* g_manager = NULL;
+
+DWORD WINAPI SystemThread(void* data) {
+	static DownloadManager manager;
+	static SegmentWorker   worker[MAX_CONN];
+	g_manager = &manager;
+
+	const uint8 buffClassNo = 5;
+	uint32 buffsCount[buffClassNo] = { 200, 200, 500, 1000, 1000 };
+	uint32 buffsLength[buffClassNo] = { 128, 256, 512, 1024, 4096 };
+
+	LogFile lf("client.log", "./log.ini");
+	LogAutomateNew::SetLogInterface(&lf);
+
+	sys.InitKernel(buffClassNo, buffsCount, buffsLength, 1, Timer10ms);
+
+	sys.Add(&manager, MANAGER_FSM, 1);
+	sys.Add(&worker[0], WORKER_FSM, g_conn);
+	for (uint32 i = 1; i < g_conn; i++)
+		sys.Add(&worker[i], WORKER_FSM);
+	for (uint32 i = 0; i < g_conn; i++)
+		worker[i].Configure(g_ip, g_port, g_file, g_out);
+
+	manager.StartDownload(g_file, g_conn, g_out, g_done);
+
+	sys.Start();
+	return 0;
 }
 
-// Run program: Ctrl + F5 or Debug > Start Without Debugging menu
-// Debug program: F5 or Debug > Start Debugging menu
+int main(int argc, char** argv) {
+	if (argc < 5) {
+		printf("Usage: %s <ip> <port> <file_name> <workers_count> [output_file]\n", argv[0]);
+		return 1;
+	}
+	strncpy(g_ip, argv[1], sizeof(g_ip) - 1);
+	g_port = (uint16)atoi(argv[2]);
+	strncpy(g_file, argv[3], sizeof(g_file) - 1);
+	g_conn = (uint32)atoi(argv[4]);
+	strncpy(g_out, argc > 5 ? argv[5] : argv[3], sizeof(g_out) - 1);
 
-// Tips for Getting Started: 
-//   1. Use the Solution Explorer window to add/manage files
-//   2. Use the Team Explorer window to connect to source control
-//   3. Use the Output window to see build output and other messages
-//   4. Use the Error List window to view errors
-//   5. Go to Project > Add New Item to create new code files, or Project > Add Existing Item to add existing code files to the project
-//   6. In the future, to open this project again, go to File > Open > Project and select the .sln file
+	if (g_conn < 1 || g_conn > MAX_CONN) {
+		printf("Number of workers must be between 1 and %u\n", MAX_CONN);
+		return 1;
+	}
+
+	g_done = CreateEvent(NULL, TRUE, FALSE, NULL);
+	DWORD thread_id;
+	HANDLE thread_handle = CreateThread(NULL, 0, SystemThread, NULL, 0, &thread_id);
+
+	WaitForSingleObject(g_done, INFINITE);
+
+	bool ok = g_manager->Succeeded();
+	sys.StopSystem();
+	Sleep(100);
+	CloseHandle(thread_handle);
+	CloseHandle(g_done);
+	printf("\nPress Enter for exit...");
+	getchar();
+	return ok ? 0 : 2;
+}

@@ -1,10 +1,14 @@
 <Solution>
   <Configurations>
+    <Platform Name="Win32" />
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
   <Project Path="Client/Client.vcxproj" Id="d2e9d886-f703-4e09-b89b-cbf022440382" />
   <Project Path="Common/Common.vcxproj" Id="5944b71a-8d84-4c1c-8c2a-0537802f6749" />
+  <Project Path="Kernel/Kernel.vcxproj" Id="7c1d4e52-3b0a-4f6e-9a55-2d8e6b1f9a10">
+    <Platform Project="Win32" />
+  </Project>
   <Project Path="Server/Server.vcxproj" Id="ab8dffb2-b9a4-4546-8663-85f06d313e40" />
   <Project Path="Tests/Tests.vcxproj" />
 </Solution>
