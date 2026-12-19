@@ -455,3 +455,5 @@ ipch/
 *.lastbuildstate
 
 kernel/
+*.bin
+*.bin.*
