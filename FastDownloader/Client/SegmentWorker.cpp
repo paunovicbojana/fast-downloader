@@ -156,16 +156,21 @@ void SegmentWorker::Wait_TimerResp() {
 	SetState(FSM_IDLE);
 }
 
+
 void SegmentWorker::Rec_Data() {
 	uint8* p = GetParam(P_DATA);
-	DWORD  off = 0;
+	DWORD off = 0;
+
 	if (p == NULL || !GetParamDWord(P_OFFSET, off)) {
 		FailSegment();
 		return;
 	}
+
 	uint32 len = GetUint16(p + 2);
-	if (off != reqOffset + got || got + len > reqLength) {
-		printf("[worker %u] unexpected DATA offset %u\n", GetObjectId(), off);
+
+	if (len == 0 || off != reqOffset + got || len > reqLength - got) {
+		printf("[worker %u] unexpected DATA offset %u, len %u\n",
+			GetObjectId(), off, len);
 		FailSegment();
 		return;
 	}
@@ -176,17 +181,21 @@ void SegmentWorker::Rec_Data() {
 		return;
 	}
 
-	DWORD t1 = GetTickCount();
+	size_t written = fwrite(p + 4, 1, len, part);
+
+	if (written != len) {
+		printf("[worker %u] fwrite failed: %u/%u bytes\n",
+			GetObjectId(), (uint32)written, len);
+		FailSegment();
+		return;
+	}
 
 	got += len;
 	cntDataReceived += len;
 
-	DWORD t2 = GetTickCount();
-
 	RestartTimer(TIMER_DATA_ID);
-
-	DWORD t3 = GetTickCount();
 }
+
 
 void SegmentWorker::Rec_SegmentDone() {
 	StopTimerIfRunning(TIMER_DATA_ID);
