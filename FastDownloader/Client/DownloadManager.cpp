@@ -16,6 +16,7 @@ DownloadManager::DownloadManager() : FiniteStateMachine(MANAGER_FSM, FD_MBX_ID, 
 
 DownloadManager::~DownloadManager() {}
 
+// Returns the message coding object, only coding 0 (standard) is supported
 MessageInterface* DownloadManager::GetMessageInterface(uint32 id) {
 	if (id == 0) return &StandardMsgCoding;
 	throw TErrorObject(__LINE__, __FILE__, 0x01010400);
@@ -26,6 +27,7 @@ void DownloadManager::SetDefaultHeader(uint8 infoCoding) {
 	SetMessageFromData();
 }
 
+// Resets the download progress data
 void DownloadManager::SetDefaultFSMData() {
 	fileSize = nSeg = finished = startTick = 0;
 	for (uint32 i = 0; i < MAX_CONN; i++) {
@@ -37,6 +39,7 @@ void DownloadManager::SetDefaultFSMData() {
 
 void DownloadManager::NoFreeInstances() {}
 
+// Registers the event handlers for each state and configures the timer
 void DownloadManager::Initialize() {
 	SetState(FSM_IDLE);
 
@@ -54,10 +57,12 @@ void DownloadManager::Initialize() {
 	InitTimerBlock(TIMER_INFO_ID, T_INFO_COUNT, TIMER_INFO_EXPIRED);
 }
 
+// Stores the download parameters and sends MSG_START_DOWNLOAD to the manager itself
+// This way the download is started from within the FSM system
 void DownloadManager::StartDownload(const char* file, uint32 connections, const char* outputPath, HANDLE doneEvt) {
-	strncpy(fileName, file, sizeof(fileName) - 1);      
+	strncpy(fileName, file, sizeof(fileName) - 1);
 	fileName[sizeof(fileName) - 1] = 0;
-	strncpy(outPath, outputPath, sizeof(outPath) - 1);  
+	strncpy(outPath, outputPath, sizeof(outPath) - 1);
 	outPath[sizeof(outPath) - 1] = 0;
 	nConn = connections;
 	doneEvent = doneEvt;
@@ -75,6 +80,7 @@ void DownloadManager::StartDownload(const char* file, uint32 connections, const 
 	SendMessage(FD_MBX_ID, msg);
 }
 
+// Sends a message without parameters to the worker with the given ID
 void DownloadManager::SendToWorker(uint32 workerId, uint16 code) {
 	PrepareNewMessage(0x00, code);
 	SetMsgToAutomate(WORKER_FSM);
@@ -82,6 +88,8 @@ void DownloadManager::SendToWorker(uint32 workerId, uint16 code) {
 	SendMessage(FD_MBX_ID);
 }
 
+// Asks worker 'idx' to download the missing part of segment 'idx'
+// 'append' is true on a retry, so already received data is kept
 void DownloadManager::SendStartSegment(uint32 idx, bool append) {
 	PrepareNewMessage(0x00, MSG_START_SEGMENT);
 	AddParamDWord(P_OFFSET, seg[idx].offset + segDone[idx]);
@@ -92,6 +100,8 @@ void DownloadManager::SendStartSegment(uint32 idx, bool append) {
 	SendMessage(FD_MBX_ID);
 }
 
+// Concatenates the part files into the output file and deletes them
+// Returns false on failure
 bool DownloadManager::AssembleFile() {
 	FILE* out = fopen(outPath, "wb");
 	if (out == NULL) return false;
@@ -113,6 +123,7 @@ bool DownloadManager::AssembleFile() {
 	return ok;
 }
 
+// Stores and prints the result, returns to IDLE and signals the main thread
 void DownloadManager::Finish(bool ok) {
 	resultOk = ok;
 	if (ok) {
@@ -127,6 +138,7 @@ void DownloadManager::Finish(bool ok) {
 	if (doneEvent != NULL) SetEvent(doneEvent);
 }
 
+// Validates the parameters and asks worker 0 to get the file size
 void DownloadManager::Idle_StartDownload() {
 	SetDefaultFSMData();
 	bool paramsOk = fileName[0] != 0 && outPath[0] != 0 && nConn >= 1 && nConn <= MAX_CONN;
@@ -139,15 +151,18 @@ void DownloadManager::Idle_StartDownload() {
 	SetState(FSM_WAIT_INFO);
 }
 
+// File size received: split the file and start all segments
 void DownloadManager::Wait_InfoOk() {
 	DWORD size = 0;
 	GetParamDWord(P_FILE_SIZE, size);
 	if (IsTimerRunning(TIMER_INFO_ID)) StopTimer(TIMER_INFO_ID);
 	fileSize = size;
 
+	// The number of segments can be smaller than nConn for very small files
 	nSeg = SegmentPlanner::Split(fileSize, nConn, seg);
 	startTick = GetTickCount();
 
+	// Empty file: just create an empty output file
 	if (nSeg == 0) {
 		bool ok = AssembleFile();
 		resultTimeMs = 0;
@@ -159,16 +174,20 @@ void DownloadManager::Wait_InfoOk() {
 	SetState(FSM_DOWNLOADING);
 }
 
+// The file info request failed
 void DownloadManager::Wait_InfoErr() {
 	if (IsTimerRunning(TIMER_INFO_ID)) StopTimer(TIMER_INFO_ID);
 	Finish(false);
 }
 
+// No file info received within t_info
 void DownloadManager::Wait_TimerInfo() {
 	Finish(false);
 }
 
+// A worker finished its segment, when all are done, assemble the file
 void DownloadManager::Dl_SegmentOk() {
+	// The sender's object ID is equal to the segment index
 	uint32 idx = GetMsgObjectNumberFrom();
 	if (idx >= nSeg || segFinished[idx]) return;
 	segFinished[idx] = true;
@@ -185,6 +204,7 @@ void DownloadManager::Dl_SegmentOk() {
 	Finish(fileOk);
 }
 
+// A worker failed: retry from where it stopped, up to MAX_RETRY times
 void DownloadManager::Dl_SegmentErr() {
 	uint32 idx = GetMsgObjectNumberFrom();
 	DWORD received = 0;
@@ -200,6 +220,7 @@ void DownloadManager::Dl_SegmentErr() {
 			idx, retryCount[idx], seg[idx].offset + segDone[idx]);
 		SendStartSegment(idx, true);
 	}
+	// Retries exhausted: abort the other workers and fail the download
 	else {
 		for (uint32 i = 0; i < nSeg; i++)
 			if (i != idx && !segFinished[i])
@@ -208,4 +229,5 @@ void DownloadManager::Dl_SegmentErr() {
 	}
 }
 
-void DownloadManager::Unexpected() { }
+// Unexpected messages are silently ignored
+void DownloadManager::Unexpected() {}

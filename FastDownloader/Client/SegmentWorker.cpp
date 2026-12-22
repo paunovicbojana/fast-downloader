@@ -17,6 +17,7 @@ SegmentWorker::~SegmentWorker() {
 	ClosePart();
 }
 
+// Copies the connection and file settings, keeping all strings null-terminated
 void SegmentWorker::Configure(const char* serverIp, uint16 serverPort, const char* file, const char* out) {
 	strncpy(ip, serverIp, sizeof(ip) - 1);       ip[sizeof(ip) - 1] = 0;
 	strncpy(fileName, file, sizeof(fileName) - 1); fileName[sizeof(fileName) - 1] = 0;
@@ -28,6 +29,7 @@ void SegmentWorker::SetDefaultFSMData() {
 	reqOffset = reqLength = got = 0;
 }
 
+// Registers the event handlers for each state and configures the timers
 void SegmentWorker::Initialize() {
 	SetState(FSM_IDLE);
 	SetDefaultFSMData();
@@ -54,6 +56,8 @@ void SegmentWorker::Initialize() {
 	InitTimerBlock(TIMER_DATA_ID, T_DATA_COUNT, TIMER_DATA_EXPIRED);
 }
 
+// Reports a result to the manager, 'value' is the number of received bytes
+// (SEGMENT_ERR) or the file size (INFO_OK), it is ignored for other codes
 void SegmentWorker::ReplyManager(uint16 code, uint32 value) {
 	PrepareNewMessage(StandardMessageCoding, code);
 	if (code == MSG_SEGMENT_ERR)
@@ -63,6 +67,7 @@ void SegmentWorker::ReplyManager(uint16 code, uint32 value) {
 	LocalEnd(MANAGER_FSM, 0);
 }
 
+// Closes the part file if it is open
 void SegmentWorker::ClosePart() {
 	if (part != NULL) {
 		fclose(part);
@@ -70,6 +75,7 @@ void SegmentWorker::ClosePart() {
 	}
 }
 
+// Common error path: clean up and report how many bytes were received
 void SegmentWorker::FailSegment() {
 	StopTimerIfRunning(TIMER_DATA_ID);
 	CloseConnection();
@@ -78,6 +84,7 @@ void SegmentWorker::FailSegment() {
 	SetState(FSM_IDLE);
 }
 
+// Connects to the server and requests the file info
 void SegmentWorker::Idle_StartInfo() {
 	if (!Connect(ip, port)) {
 		printf("[worker %u] cannot connect to server\n", GetObjectId());
@@ -95,6 +102,7 @@ void SegmentWorker::Idle_StartInfo() {
 	SetState(FSM_WAIT_INFO);
 }
 
+// Opens the part file, connects to the server and requests the given range
 void SegmentWorker::Idle_StartSegment() {
 	DWORD offset = 0, length = 0;
 	BYTE  append = 0;
@@ -105,6 +113,7 @@ void SegmentWorker::Idle_StartSegment() {
 	reqLength = length;
 	got = 0;
 
+	// Each segment is written to its own file: <output>.part<worker ID>
 	char partPath[300];
 	sprintf(partPath, "%s.part%u", outPath, GetObjectId());
 	ClosePart();
@@ -134,6 +143,7 @@ void SegmentWorker::Idle_StartSegment() {
 	printf("[worker %u] GET_SEGMENT [%u, +%u]\n", GetObjectId(), reqOffset, reqLength);
 }
 
+// File info received: pass the file size to the manager
 void SegmentWorker::Wait_FileInfo() {
 	DWORD size = 0;
 	GetParamDWord(P_FILE_SIZE, size);
@@ -143,6 +153,7 @@ void SegmentWorker::Wait_FileInfo() {
 	SetState(FSM_IDLE);
 }
 
+// The server returned an error for the info request
 void SegmentWorker::Wait_Error() {
 	StopTimerIfRunning(TIMER_RESP_ID);
 	CloseConnection();
@@ -150,6 +161,7 @@ void SegmentWorker::Wait_Error() {
 	SetState(FSM_IDLE);
 }
 
+// No response to the info request within t_resp
 void SegmentWorker::Wait_TimerResp() {
 	CloseConnection();
 	ReplyManager(MSG_INFO_ERR);
@@ -157,6 +169,7 @@ void SegmentWorker::Wait_TimerResp() {
 }
 
 
+// Validates a data chunk and appends it to the part file
 void SegmentWorker::Rec_Data() {
 	uint8* p = GetParam(P_DATA);
 	DWORD off = 0;
@@ -168,6 +181,7 @@ void SegmentWorker::Rec_Data() {
 
 	uint32 len = GetUint16(p + 2);
 
+	// Chunks must arrive in order and must not exceed the requested range
 	if (len == 0 || off != reqOffset + got || len > reqLength - got) {
 		printf("[worker %u] unexpected DATA offset %u, len %u\n",
 			GetObjectId(), off, len);
@@ -193,10 +207,12 @@ void SegmentWorker::Rec_Data() {
 	got += len;
 	cntDataReceived += len;
 
+	// Data is still arriving, so restart t_data
 	RestartTimer(TIMER_DATA_ID);
 }
 
 
+// The server finished sending, check that the whole range arrived
 void SegmentWorker::Rec_SegmentDone() {
 	StopTimerIfRunning(TIMER_DATA_ID);
 	CloseConnection();
@@ -211,22 +227,27 @@ void SegmentWorker::Rec_SegmentDone() {
 	SetState(FSM_IDLE);
 }
 
+// The server reported an error during the transfer
 void SegmentWorker::Rec_Error() {
 	printf("[worker %u] server error\n", GetObjectId());
 	FailSegment();
 }
 
+// No data received within t_data
 void SegmentWorker::Rec_TimerData() {
 	printf("[worker %u] t_data ran out\n", GetObjectId());
 	FailSegment();
 }
 
+// The connection dropped during the transfer
 void SegmentWorker::Rec_ConnLost() {
 	printf("[worker %u] connection lost\n", GetObjectId());
+	// The connection is already gone, so CloseConnection() must not close it again
 	connected = false;
 	FailSegment();
 }
 
+// The manager cancelled the download: clean up without replying
 void SegmentWorker::Rec_Abort() {
 	StopTimerIfRunning(TIMER_DATA_ID);
 	CloseConnection();
@@ -234,4 +255,5 @@ void SegmentWorker::Rec_Abort() {
 	SetState(FSM_IDLE);
 }
 
+// Unexpected messages are silently ignored
 void SegmentWorker::Unexpected() {}

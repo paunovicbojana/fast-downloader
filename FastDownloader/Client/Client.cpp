@@ -7,8 +7,10 @@
 #include "DownloadManager.h"
 #include "SegmentWorker.h"
 
+// FSM system with TCP support, hosts the manager and worker automata
 FSMSystemWithTCP sys(2, 1);
 
+// Settings taken from the command line, plus the objects shared with the FSM thread
 static char   g_ip[16] = "127.0.0.1";
 static uint16 g_port = SERVER_PORT;
 static char   g_file[128] = "";
@@ -17,11 +19,13 @@ static uint32 g_conn = 1;
 static HANDLE g_done = NULL;
 static DownloadManager* g_manager = NULL;
 
+// Thread that creates the automata, initializes the kernel and runs the FSM system
 DWORD WINAPI SystemThread(void* data) {
 	static DownloadManager manager;
 	static SegmentWorker   worker[MAX_CONN];
 	g_manager = &manager;
 
+	// Message buffer pool: number of buffers and buffer size for each class
 	const uint8 buffClassNo = 5;
 	uint32 buffsCount[buffClassNo] = { 200, 200, 500, 1000, 1000 };
 	uint32 buffsLength[buffClassNo] = { 128, 256, 512, 1024, 4096 };
@@ -31,6 +35,7 @@ DWORD WINAPI SystemThread(void* data) {
 
 	sys.InitKernel(buffClassNo, buffsCount, buffsLength, 1, Timer10ms);
 
+	// Register one manager and g_conn workers
 	sys.Add(&manager, MANAGER_FSM, 1);
 	sys.Add(&worker[0], WORKER_FSM, g_conn);
 	for (uint32 i = 1; i < g_conn; i++)
@@ -38,12 +43,15 @@ DWORD WINAPI SystemThread(void* data) {
 	for (uint32 i = 0; i < g_conn; i++)
 		worker[i].Configure(g_ip, g_port, g_file, g_out);
 
+	// Post the start message, it is processed once the system is running
 	manager.StartDownload(g_file, g_conn, g_out, g_done);
 
 	sys.Start();
 	return 0;
 }
 
+// Parses the arguments, starts the download and waits for it to finish
+// Exit code: 0 = success, 1 = invalid arguments, 2 = download failed
 int main(int argc, char** argv) {
 	if (argc < 5) {
 		printf("Usage: %s <ip> <port> <file_name> <workers_count> [output_file]\n", argv[0]);
@@ -64,6 +72,7 @@ int main(int argc, char** argv) {
 	DWORD thread_id;
 	HANDLE thread_handle = CreateThread(NULL, 0, SystemThread, NULL, 0, &thread_id);
 
+	// Block until the manager signals that the download is over
 	WaitForSingleObject(g_done, INFINITE);
 
 	bool ok = g_manager->Succeeded();

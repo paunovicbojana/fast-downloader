@@ -5,7 +5,7 @@
 #include <string.h>
 #include "DownloadSession.h"
 
-DownloadSession::DownloadSession(): FdNetFSM(SESSION_FSM, FD_MBX_ID, 1, 2, 4) {
+DownloadSession::DownloadSession() : FdNetFSM(SESSION_FSM, FD_MBX_ID, 1, 2, 4) {
 	file = NULL;
 	cntBytesSent = 0;
 	SetDefaultFSMData();
@@ -15,6 +15,7 @@ DownloadSession::~DownloadSession() {
 	CloseFile();
 }
 
+// Resets the data of the current transfer
 void DownloadSession::SetDefaultFSMData() {
 	segOffset = segLength = segSent = 0;
 	segStartTick = 0;
@@ -24,6 +25,7 @@ void DownloadSession::NoFreeInstances() {
 	printf("[server] NoFreeInstances()\n");
 }
 
+// Registers the event handlers for each state and configures the tick timer
 void DownloadSession::Initialize() {
 	SetState(FSM_IDLE);
 	SetDefaultFSMData();
@@ -39,6 +41,7 @@ void DownloadSession::Initialize() {
 	InitTimerBlock(TIMER_TICK_ID, T_TICK_COUNT, TIMER_TICK_EXPIRED);
 }
 
+// Accepts the connection and marks this instance as connected
 int DownloadSession::acceptConnection(SOCKET newSocket, void* exParam) {
 	int r = NetFSM::acceptConnection(newSocket, exParam);
 	if (r == 0) {
@@ -48,7 +51,9 @@ int DownloadSession::acceptConnection(SOCKET newSocket, void* exParam) {
 	return r;
 }
 
+// Builds the full path of a requested file inside the server root directory
 bool DownloadSession::BuildPath(const char* name, char* path, uint32 pathSize) {
+	// Reject names that could escape the root directory (path traversal)
 	if (strchr(name, '\\') || strchr(name, '/') || strchr(name, ':') || strstr(name, ".."))
 		return false;
 	if (strlen(SERVER_ROOT_DIR) + strlen(name) + 1 > pathSize)
@@ -58,6 +63,7 @@ bool DownloadSession::BuildPath(const char* name, char* path, uint32 pathSize) {
 	return true;
 }
 
+// Gets the file size, returns false if the file cannot be read
 bool DownloadSession::QueryFileSize(const char* path, uint32& size) {
 	FILE* f = fopen(path, "rb");
 	if (f == NULL) return false;
@@ -69,6 +75,7 @@ bool DownloadSession::QueryFileSize(const char* path, uint32& size) {
 	return true;
 }
 
+// Sends MSG_ERROR with the given error code to the worker
 void DownloadSession::SendError(uint32 code) {
 	NetBegin(MSG_ERROR);
 	AddParamDWord(P_ERR_CODE, code);
@@ -82,6 +89,7 @@ void DownloadSession::CloseFile() {
 	}
 }
 
+// Cleans up after a disconnect and returns the instance to the free pool
 void DownloadSession::ReleaseInstance() {
 	if (!connected) return;
 	connected = false;
@@ -92,6 +100,7 @@ void DownloadSession::ReleaseInstance() {
 	FreeFSM();
 }
 
+// Handles GET_INFO: replies with the file size or an error
 void DownloadSession::Idle_GetInfo() {
 	char name[128], path[256];
 	uint32 size = 0;
@@ -110,6 +119,7 @@ void DownloadSession::Idle_GetInfo() {
 	printf("[server %u] GET_INFO: %s = %u B\n", GetObjectId(), name, size);
 }
 
+// Handles GET_SEGMENT: validates the request, opens the file and starts sending
 void DownloadSession::Idle_GetSegment() {
 	char name[128], path[256];
 	DWORD offset = 0, length = 0;
@@ -140,8 +150,10 @@ void DownloadSession::Idle_GetSegment() {
 	printf("[server %u] GET_SEGMENT: %s [%u, +%u]\n", GetObjectId(), name, offset, length);
 }
 
+// Runs on every tick and sends as much data as the rate limit currently allows
 void DownloadSession::Sending_Tick() {
 	DWORD elapsed = GetTickCount() - segStartTick;
+	// Number of bytes that may have been sent since the segment started
 	uint32 allowed = (uint32)((unsigned long long)SERVER_RATE_BPS * elapsed / 1000);
 	uint32 n = (allowed > segSent) ? (allowed - segSent) : 0;
 	uint32 remaining = segLength - segSent;
@@ -155,6 +167,7 @@ void DownloadSession::Sending_Tick() {
 		if (n > remaining)
 			n = remaining;
 
+		// Temporary buffer for one DATA message
 		uint8 buf[CHUNK_MAX];
 
 		if (fread(buf, 1, n, file) != n) {
@@ -168,6 +181,7 @@ void DownloadSession::Sending_Tick() {
 		AddParamDWord(P_OFFSET, segOffset + segSent);
 		AddParam(P_DATA, n, buf);
 
+		// Sending failed: exit without restarting the timer
 		if (!NetEnd(WORKER_FSM)) {
 			return;
 		}
@@ -177,6 +191,7 @@ void DownloadSession::Sending_Tick() {
 		remaining -= n;
 	}
 
+	// Segment complete: notify the worker, otherwise wait for the next tick
 	if (segSent >= segLength) {
 		NetBegin(MSG_SEGMENT_DONE);
 		NetEnd(WORKER_FSM);
@@ -189,15 +204,18 @@ void DownloadSession::Sending_Tick() {
 	}
 }
 
+// The client disconnected during a transfer
 void DownloadSession::Sending_ConnLost() {
 	printf("[server %u] connection lost during sending\n", GetObjectId());
 	ReleaseInstance();
 }
 
+// The client closed the connection while the session was idle
 void DownloadSession::Idle_ConnLost() {
 	ReleaseInstance();
 }
 
+// Logs messages that are not expected in the current state
 void DownloadSession::Unexpected() {
 	printf("[server %u] unexpected message in state %u\n", GetObjectId(), GetState());
 }
